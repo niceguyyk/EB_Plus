@@ -1,0 +1,39 @@
+{
+	"schemaVersion": 1,
+	"id": "ebe",
+	"version": "${version}",
+	"name": "Eternally Bound Plus",
+	"description": "This is a simple Eternally Bound extention that adds cool stuff :)",
+	"authors": [
+		"realllO_O"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/niceguyyk/EB-Plus"
+	},
+	"license": "MIT",
+	"icon": "assets/ebe/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.ebe.EBE"
+		],
+		"fabric-datagen": [
+			"net.ebe.EBEDataGenerator"
+		],
+		"client": [
+			"net.ebe.EBEClient"
+		]
+	},
+	"mixins": [
+		"ebe.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"player_animation_library": "*"
+	}
+
+}
