@@ -40,7 +40,7 @@ public abstract class CarriedRenderPositionMixin {
         double oldZ = MathHelper.lerp(tickDelta, passenger.lastRenderZ, passenger.getZ());
 
         args.set(1, (double) args.get(1) + carrierX - Math.sin(radians) * EBE.CARRY_FORWARD - attachment.x - oldX);
-        args.set(2, (double) args.get(2) + carrierY + EBE.CARRY_HEIGHT - attachment.y - oldY);
+        args.set(2, (double) args.get(2) + carrierY + EBE.carryRideHeight(carrier, passenger) - attachment.y - oldY);
         args.set(3, (double) args.get(3) + carrierZ + Math.cos(radians) * EBE.CARRY_FORWARD - attachment.z - oldZ);
     }
 }

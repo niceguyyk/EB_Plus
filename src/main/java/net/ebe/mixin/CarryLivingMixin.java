@@ -22,7 +22,7 @@ public abstract class CarryLivingMixin {
             double yaw = Math.toRadians(EBE.carryYaw(player));
             cir.setReturnValue(carrier.getPos().add(
                     -Math.sin(yaw) * EBE.CARRY_FORWARD,
-                    EBE.CARRY_HEIGHT,
+                    EBE.carryRideHeight(player, target),
                     Math.cos(yaw) * EBE.CARRY_FORWARD
             ));
         }

@@ -34,7 +34,15 @@ public class EBE implements ModInitializer {
 
 	public static final double CARRY_FORWARD = 0.5;
 	public static final double CARRY_HEIGHT = 0.95;
-	public static final double CARRY_CLIENT_HEIGHT = CARRY_HEIGHT - 0.60;
+	// Höhe des Oberkörpers über den Füßen eines normal großen Players.
+	private static final double TARGET_TORSO_HEIGHT = 1.30;
+
+	public static double carryRideHeight(PlayerEntity carrier, PlayerEntity passenger) {
+		double attachmentY = passenger.getVehicleAttachmentPos(carrier).y;
+		// Der sichtbare Oberkörper bleibt auf Höhe der Arme des Carriers.
+		return (CARRY_HEIGHT - attachmentY + TARGET_TORSO_HEIGHT) * carrier.getScale()
+				- TARGET_TORSO_HEIGHT * passenger.getScale() + attachmentY;
+	}
 
 	private static final Map<UUID, UUID> CARRYING = new HashMap<>();
 	private static final Map<UUID, UUID> CLIENT_CARRIES = new HashMap<>();

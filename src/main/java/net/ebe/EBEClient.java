@@ -173,10 +173,11 @@ public class EBEClient implements ClientModInitializer {
             if (passenger.getVehicle() != carrier) {
                 double yaw =
                         Math.toRadians(facingYaw);
+                double attachmentY = passenger.getVehicleAttachmentPos(carrier).y;
 
                 passenger.setPosition(
                         carrier.getX() - Math.sin(yaw) * EBE.CARRY_FORWARD,
-                        carrier.getY() + EBE.CARRY_CLIENT_HEIGHT,
+                        carrier.getY() + EBE.carryRideHeight(carrier, passenger) - attachmentY,
                         carrier.getZ() + Math.cos(yaw) * EBE.CARRY_FORWARD
                 );
             }
