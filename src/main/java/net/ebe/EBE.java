@@ -11,12 +11,14 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.math.MathHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,8 +32,35 @@ public class EBE implements ModInitializer {
 	public static final String MOD_ID = "ebe";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// Carrier-UUID -> Target-UUID
+	public static final double CARRY_FORWARD = 0.5;
+	public static final double CARRY_HEIGHT = 0.95;
+	public static final double CARRY_CLIENT_HEIGHT = CARRY_HEIGHT - 0.60;
+
 	private static final Map<UUID, UUID> CARRYING = new HashMap<>();
+	private static final Map<UUID, UUID> CLIENT_CARRIES = new HashMap<>();
+
+	public static float carryYaw(PlayerEntity carrier) {
+		return carrier.getBodyYaw();
+	}
+
+	public static void setClientCarry(UUID carrierId, UUID passengerId) {
+		CLIENT_CARRIES.put(carrierId, passengerId);
+	}
+
+	public static void removeClientCarry(UUID carrierId) {
+		CLIENT_CARRIES.remove(carrierId);
+	}
+
+	public static void clearClientCarries() {
+		CLIENT_CARRIES.clear();
+	}
+
+	public static boolean isCarryPair(PlayerEntity carrier, PlayerEntity passenger) {
+		if (carrier.getWorld().isClient()) {
+			return passenger.getUuid().equals(CLIENT_CARRIES.get(carrier.getUuid()));
+		}
+		return passenger.getUuid().equals(CARRYING.get(carrier.getUuid()));
+	}
 
 	@Override
 	public void onInitialize() {
@@ -46,8 +75,7 @@ public class EBE implements ModInitializer {
 		);
 
 		ServerPlayNetworking.registerGlobalReceiver(
-				PickupRequestPayload.ID,
-				(payload, context) -> handlePickup(
+				PickupRequestPayload.ID,				(payload, context) -> handlePickup(
 						context.server(),
 						context.player(),
 						payload.target()
@@ -65,9 +93,7 @@ public class EBE implements ModInitializer {
 		);
 
 		ServerTickEvents.END_SERVER_TICK.register(EBE::removeInvalidRides);
-		ServerLifecycleEvents.SERVER_STOPPED.register(
-				server -> CARRYING.clear()
-		);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> CARRYING.clear());
 
 
 		PlayerBlockBreakEvents.BEFORE.register(
@@ -149,8 +175,16 @@ public class EBE implements ModInitializer {
 
 		if (target.startRiding(carrier, true)) {
 			CARRYING.put(carrier.getUuid(), targetId);
+			float facingYaw = carrier.getBodyYaw();
+			target.setSneaking(false);
+			float towardCarrier = facingYaw + 180.0F;
+			target.setYaw(towardCarrier);
+			target.setHeadYaw(towardCarrier);
+			target.setBodyYaw(towardCarrier);
+			target.setPitch(0.0F);
 			target.calculateDimensions();
 			carrier.updatePassengerPosition(target);
+			sendPassengerState(carrier, target);
 
 			syncCarry(server, carrier.getUuid(), targetId, true);
 
@@ -183,6 +217,7 @@ public class EBE implements ModInitializer {
 				&& target != null
 				&& target.getVehicle() == carrier) {
 			target.stopRiding();
+			sendPassengerState(carrier, target);
 			if (target != null) {
 				target.calculateDimensions();
 			}
@@ -222,6 +257,7 @@ public class EBE implements ModInitializer {
 						&& target != null
 						&& target.getVehicle() == carrier) {
 					target.stopRiding();
+					sendPassengerState(carrier, target);
 				}
 
 				rides.remove();
@@ -229,11 +265,16 @@ public class EBE implements ModInitializer {
 					target.calculateDimensions();
 				}
 			} else {
+				// DONT CHANGE !!!!!
+				float facingYaw = carryYaw(carrier);
+				float base = facingYaw + 180.0F;
+				float relative = MathHelper.wrapDegrees(target.getYaw() - base);
+				float head = base + MathHelper.clamp(relative, -35.0F, 35.0F);
 
-				target.setYaw(carrier.getYaw());
-				target.setHeadYaw(carrier.getYaw());
-				target.setBodyYaw(carrier.getBodyYaw());
-				target.setPitch(0.0F);
+				target.setYaw(head);
+				target.setHeadYaw(head);
+				target.setBodyYaw(base);
+				target.setPitch(MathHelper.clamp(target.getPitch(), -35.0F, 50.0F));
 			}
 		}
 	}
@@ -247,7 +288,10 @@ public class EBE implements ModInitializer {
 		);
 	}
 
-	private static boolean isCarried(PlayerEntity player) {
+	public static boolean isCarried(PlayerEntity player) {
+		if (player.getWorld().isClient()) {
+			return CLIENT_CARRIES.containsValue(player.getUuid());
+		}
 		return CARRYING.containsValue(player.getUuid())
 				&& player.getVehicle() instanceof PlayerEntity;
 	}
@@ -270,4 +314,11 @@ public class EBE implements ModInitializer {
 	public static Identifier id(String path) {
 		return Identifier.of(MOD_ID, path);
 	}
+
+	private static void sendPassengerState(ServerPlayerEntity carrier, ServerPlayerEntity target) {
+		EntityPassengersSetS2CPacket packet = new EntityPassengersSetS2CPacket(carrier);
+		carrier.networkHandler.sendPacket(packet);
+		target.networkHandler.sendPacket(packet);
+	}
+
 }

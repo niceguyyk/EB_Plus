@@ -1,0 +1,127 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"carry_carrier": {
+			"loop": true,
+			"bones": {
+				"body": {
+					"rotation": {
+						"vector": [0, 0, 0]
+					}
+				},
+				"right_arm": {
+					"rotation": {
+						"vector": [-82.9021, -62.3952, 4.79]
+					},
+					"position": {
+						"vector": [-2, -5, -2]
+					}
+				},
+				"right_item": {
+					"rotation": {
+						"vector": [-87.5, 0, 0]
+					},
+					"scale": {
+						"vector": [1, 1, 0]
+					}
+				},
+				"left_arm": {
+					"rotation": {
+						"vector": [-87.5, 55, 0]
+					},
+					"position": {
+						"vector": [1, -5, -2]
+					}
+				},
+				"left_item": {
+					"rotation": {
+						"vector": [-90, 0, 0]
+					},
+					"position": {
+						"vector": [0, 2, 0]
+					},
+					"scale": {
+						"vector": [1, 0.64, 1]
+					}
+				}
+			}
+		},
+		"carry_passenger": {
+			"loop": true,
+			"bones": {
+				"body": {
+					"rotation": {
+						"vector": [0, -90, 90]
+					}
+				},
+				"torso": {
+					"rotation": {
+						"vector": [7.5, 0, 0]
+					}
+				},
+				"head": {
+					"rotation": {
+						"vector": [0, 0, 0]
+					},
+					"position": {
+						"vector": [0, 0, 0]
+					}
+				},
+				"right_arm": {
+					"rotation": {
+						"vector": [0, 0, 217.5]
+					},
+					"position": {
+						"vector": [-2, 0, -1]
+					}
+				},
+				"right_item": {
+					"rotation": {
+						"vector": [-92.5, 0, 0]
+					},
+					"position": {
+						"vector": [0, 1, 0]
+					},
+					"scale": {
+						"vector": [1, 0.7, 0.6]
+					}
+				},
+				"left_arm": {
+					"rotation": {
+						"vector": [177.8912, -1.3428, -32.4751]
+					},
+					"position": {
+						"vector": [1, -2, -1]
+					}
+				},
+				"left_item": {
+					"rotation": {
+						"vector": [-89.9786, 0.975, 0.0212]
+					},
+					"position": {
+						"vector": [0, 1, 0]
+					},
+					"scale": {
+						"vector": [1, 0.8, 0.3]
+					}
+				},
+				"right_leg": {
+					"rotation": {
+						"vector": [0, 0, 5.5]
+					},
+					"position": {
+						"vector": [0, 6.75, -2]
+					}
+				},
+				"left_leg": {
+					"rotation": {
+						"vector": [0, 0, 1]
+					},
+					"position": {
+						"vector": [0, 8, -2]
+					}
+				}
+			}
+		}
+	}
+}

@@ -16,10 +16,13 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class EBEClient implements ClientModInitializer {
@@ -45,6 +48,7 @@ public class EBEClient implements ClientModInitializer {
 
     private static final Map<UUID, UUID> ACTIVE_CARRIES =
             new HashMap<>();
+    private static final Set<UUID> PENDING_PASSENGER_VIEW = new HashSet<>();
 
     private static KeyBinding pickupKey;
 
@@ -55,12 +59,20 @@ public class EBEClient implements ClientModInitializer {
                 (payload, context) ->
                         context.client().execute(() -> {
                             if (payload.active()) {
-                                ACTIVE_CARRIES.put(
+                                UUID oldPassenger = ACTIVE_CARRIES.put(
                                         payload.carrier(),
                                         payload.passenger()
                                 );
+                                EBE.setClientCarry(payload.carrier(), payload.passenger());
+                                if (!payload.passenger().equals(oldPassenger)) {
+                                    PENDING_PASSENGER_VIEW.add(payload.passenger());
+                                } else {
+                                    return;
+                                }
                             } else {
                                 ACTIVE_CARRIES.remove(payload.carrier());
+                                EBE.removeClientCarry(payload.carrier());
+                                PENDING_PASSENGER_VIEW.remove(payload.passenger());
                             }
 
 
@@ -128,21 +140,7 @@ public class EBEClient implements ClientModInitializer {
             updateAnimations(client.world);
             alignCarriedPlayers(client.world);
 
-            if (client.player != null
-                    && isCarried(client.player)
-                    && client.player.getVehicle()
-                    instanceof PlayerEntity carrier) {
-                client.player.setYaw(carrier.getYaw());
-                client.player.setHeadYaw(carrier.getYaw());
-                client.player.setBodyYaw(carrier.getBodyYaw());
-                client.player.setPitch(0.0F);
-            }
         });
-    }
-
-    public static boolean isCarried(PlayerEntity player) {
-        return player != null
-                && ACTIVE_CARRIES.containsValue(player.getUuid());
     }
 
     private static void alignCarriedPlayers(ClientWorld world) {
@@ -170,21 +168,45 @@ public class EBEClient implements ClientModInitializer {
                 continue;
             }
 
+            float facingYaw = EBE.carryYaw(carrier);
+
             if (passenger.getVehicle() != carrier) {
                 double yaw =
-                        Math.toRadians(carrier.getBodyYaw());
+                        Math.toRadians(facingYaw);
 
                 passenger.setPosition(
-                        carrier.getX() - Math.sin(yaw) * 0.5,
-                        carrier.getY() + 0.50,
-                        carrier.getZ() + Math.cos(yaw) * 0.5
+                        carrier.getX() - Math.sin(yaw) * EBE.CARRY_FORWARD,
+                        carrier.getY() + EBE.CARRY_CLIENT_HEIGHT,
+                        carrier.getZ() + Math.cos(yaw) * EBE.CARRY_FORWARD
                 );
             }
 
-            passenger.setYaw(carrier.getYaw());
-            passenger.setBodyYaw(carrier.getBodyYaw());
-            passenger.setHeadYaw(carrier.getYaw());
-            passenger.setPitch(0.0F);
+            float bodyDirection = facingYaw + 180.0F;
+            if (passenger == net.minecraft.client.MinecraftClient.getInstance().player
+                    && PENDING_PASSENGER_VIEW.remove(passenger.getUuid())) {
+                passenger.setYaw(bodyDirection);
+                passenger.setHeadYaw(bodyDirection);
+                passenger.prevYaw = bodyDirection;
+                passenger.prevHeadYaw = bodyDirection;
+                passenger.prevBodyYaw = bodyDirection;
+                passenger.setPitch(0.0F);
+            }
+            float difference = MathHelper.wrapDegrees(
+                    passenger.getYaw() - bodyDirection
+            );
+            float limitedYaw = bodyDirection
+                    + MathHelper.clamp(difference, -35.0F, 35.0F);
+
+            passenger.setYaw(limitedYaw);
+            passenger.setHeadYaw(limitedYaw);
+
+            passenger.prevBodyYaw = carrier.prevBodyYaw + 180.0F;
+            passenger.setBodyYaw(bodyDirection);
+            passenger.setPitch(MathHelper.clamp(
+                    passenger.getPitch(),
+                    -35.0F,
+                    50.0F
+            ));
         }
     }
 
@@ -192,6 +214,8 @@ public class EBEClient implements ClientModInitializer {
         if (world == null) {
             LAST_ROLES.clear();
             ACTIVE_CARRIES.clear();
+            PENDING_PASSENGER_VIEW.clear();
+            EBE.clearClientCarries();
             return;
         }
 

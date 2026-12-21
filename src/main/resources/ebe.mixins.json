@@ -3,19 +3,15 @@
 	"package": "net.ebe.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin",
-		"PlayerRidePositionMixin"
-	],
-	"server": [
-		"PlayerDismountMixin",
-		"CarriedServerCollisionMixin",
-		"CarriedServerDimensionsMixin"
+		"PlayerRidePositionMixin",
+		"CarryLivingMixin",
+		"CarriedPlayerMixin"
 	],
 	"client": [
 		"CarriedMouseMixin",
-		"CarriedClientCollisionMixin",
-		"CarriedClientDimensionsMixin",
-		"CarriedRenderBoundsMixin"
+		"CarriedRenderBoundsMixin",
+		"CarriedRenderPositionMixin",
+		"CarriedLivingRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,32 +1,22 @@
 package net.ebe.mixin;
 
+import net.ebe.EBE;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class PlayerRidePositionMixin {
 
-    @Inject(method = "getPassengerRidingPos", at = @At("HEAD"), cancellable = true)
-    private void ebe$carryInFront(
-            Entity passenger,
-            CallbackInfoReturnable<Vec3d> cir
-    ) {
-        Entity carrier = (Entity) (Object) this;
-
-        if (carrier instanceof PlayerEntity && passenger instanceof PlayerEntity) {
-            double yaw = Math.toRadians(carrier.getBodyYaw());
-
-            cir.setReturnValue(carrier.getPos().add(
-                    -Math.sin(yaw) * 0.5,
-                    1.10,
-                    Math.cos(yaw) * 0.5
-            ));
+    @Inject(method = "setSneaking", at = @At("HEAD"), cancellable = true)
+    private void ebe$preventPassengerSneak(boolean sneaking, CallbackInfo ci) {
+        if (!sneaking) return;
+        Entity self = (Entity) (Object) this;
+        if (self instanceof PlayerEntity passenger && EBE.isCarried(passenger)) {
+            ci.cancel();
         }
     }
 
@@ -37,8 +27,10 @@ public abstract class PlayerRidePositionMixin {
     private void ebe$alignCarriedBody(Entity passenger, CallbackInfo ci) {
         Entity carrier = (Entity) (Object) this;
 
-        if (carrier instanceof PlayerEntity && passenger instanceof PlayerEntity) {
-            passenger.setBodyYaw(carrier.getBodyYaw());
+        if (carrier instanceof PlayerEntity player
+                && passenger instanceof PlayerEntity target
+                && EBE.isCarryPair(player, target)) {
+            target.setBodyYaw(EBE.carryYaw(player) + 180.0F);
         }
     }
 }
