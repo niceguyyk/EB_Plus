@@ -1,0 +1,73 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"carry_carrier": {
+			"loop": true,
+			"bones": {
+				"torso": {
+					"rotation": {
+						"vector": [0, 0, 0]
+					}
+				},
+				"right_arm": {
+					"rotation": {
+						"vector": [-108.5484, -19.0376, 6.246]
+					}
+				},
+
+				"left_arm": {
+					"rotation": {
+						"vector": [-109.1485, 20.7047, -9.007]
+					}
+				}
+			}
+		},
+		"carry_passenger": {
+			"loop": true,
+			"bones": {
+				"right_arm": {
+					"rotation": {
+						"vector": [0, 0, 35]
+					},
+					"position": {
+						"vector": [-0.3, 0, 0]
+					}
+				},
+				"right_item": {
+					"rotation": {
+						"vector": [-90, 0, 0]
+					},
+					"scale": {
+						"vector": [1, 1, 0]
+					}
+				},
+				"left_arm": {
+					"rotation": {
+						"vector": [0, 0, -32.5]
+					},
+					"position": {
+						"vector": [0.5, 0, 0]
+					}
+				},
+				"left_item": {
+					"rotation": {
+						"vector": [-90, 0, 0]
+					},
+					"scale": {
+						"vector": [1, 1, 0]
+					}
+				},
+				"right_leg": {
+					"rotation": {
+						"vector": [11, 0, 0]
+					}
+				},
+				"left_leg": {
+					"rotation": {
+						"vector": [-10, 0, 0]
+					}
+				}
+			}
+		}
+	}
+}

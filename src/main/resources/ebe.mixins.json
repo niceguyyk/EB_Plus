@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"package": "net.ebe.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"PlayerRidePositionMixin",
+		"CarryLivingMixin",
+		"CarriedPlayerMixin"
+	],
+	"client": [
+		"CarriedMouseMixin",
+		"CarriedRenderBoundsMixin",
+		"CarriedRenderPositionMixin",
+		"CarriedLivingRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
