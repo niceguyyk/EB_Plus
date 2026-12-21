@@ -3,6 +3,8 @@ package net.ebe;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -275,6 +277,10 @@ public class EBEClient implements ClientModInitializer {
 
             if (controller.triggerAnimation(animation)) {
                 LAST_ROLES.put(id, role);
+                controller.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
+                controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
+                        .setShowRightArm(true)
+                        .setShowLeftArm(true));
 
                 EBE.LOGGER.info(
                         "Pickup-Animation started: Player={}, Role={}, Animation={}",
